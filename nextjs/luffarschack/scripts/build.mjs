@@ -15,9 +15,9 @@ const environment =
     : process.env.VERCEL_ENV) ||
   "prod";
 
-if (!commit) {
+if (!commit || !commit.trim()) {
   throw new Error(
-    "COMMIT_SHA or VERCEL_GIT_COMMIT_SHA is required for release metadata and source-map uploads.",
+    "COMMIT_SHA or VERCEL_GIT_COMMIT_SHA must resolve to a non-blank value for release metadata and source-map uploads.",
   );
 }
 
