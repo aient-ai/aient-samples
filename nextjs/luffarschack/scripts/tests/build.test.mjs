@@ -52,6 +52,18 @@ test("a conflicting browser release fails before building", (t) => {
   assert.match(result.stderr, /must match/);
   assert.equal(calls.length, 0);
 });
+test("blank or whitespace-only release identifiers fail before any command runs", (t) => {
+  for (const variables of [
+    { COMMIT_SHA: "   " },
+    { VERCEL_GIT_COMMIT_SHA: " \t\n" },
+  ]) {
+    const { result, calls } = fixture(t, variables);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /COMMIT_SHA or VERCEL_GIT_COMMIT_SHA/);
+    assert.equal(calls.length, 0);
+  }
+});
+
 
 test("production requires an upload key while preview explicitly skips uploads", (t) => {
   const production = fixture(t, { VERCEL: "1", VERCEL_ENV: "production", VERCEL_GIT_COMMIT_SHA: "vercel-commit" });
