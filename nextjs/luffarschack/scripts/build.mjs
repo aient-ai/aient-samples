@@ -54,9 +54,10 @@ if (!buildEnv.AIENT_API_KEY) {
     );
   }
 } else {
-  const browserService =
-    buildEnv.NEXT_PUBLIC_OTEL_SERVICE_NAME ?? "luffarschack";
-  const serverService = buildEnv.OTEL_SERVICE_NAME ?? "luffarschack";
+  const serviceName = (value) =>
+    value && value.trim() ? value : "luffarschack";
+  const browserService = serviceName(buildEnv.NEXT_PUBLIC_OTEL_SERVICE_NAME);
+  const serverService = serviceName(buildEnv.OTEL_SERVICE_NAME);
 
   upload(".next/static", browserService, "/_next/static");
   upload(
