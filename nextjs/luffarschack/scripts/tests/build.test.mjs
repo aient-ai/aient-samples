@@ -68,3 +68,15 @@ test("server runtime uses the same Vercel release defaults as the build", () => 
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout), { commit: "vercel-commit", branch: "main", environment: "prod" });
 });
+
+test("blank source-map service names fall back to the default", (t) => {
+  const { result, calls } = fixture(t, { COMMIT_SHA: "commit", AIENT_API_KEY: "test-upload-key", NEXT_PUBLIC_OTEL_SERVICE_NAME: "", OTEL_SERVICE_NAME: "   " });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(calls.slice(1).map((x) => x.args[3]), ["luffarschack", "luffarschack"]);
+});
+
+test("nonblank source-map service names are preserved", (t) => {
+  const { result, calls } = fixture(t, { COMMIT_SHA: "commit", AIENT_API_KEY: "test-upload-key", NEXT_PUBLIC_OTEL_SERVICE_NAME: "browser-service", OTEL_SERVICE_NAME: "server-service" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(calls.slice(1).map((x) => x.args[3]), ["browser-service", "server-service"]);
+});
